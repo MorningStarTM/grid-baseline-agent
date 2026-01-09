@@ -8,19 +8,20 @@ from torch.distributions import Categorical
 
 
 class ActorCriticUP(nn.Module):
-    def __init__(self):
+    def __init__(self, config):
         super().__init__()
         self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.config = config
 
         self.affine = nn.Sequential(
-            nn.Linear(467, 512), nn.ReLU(),
+            nn.Linear(self.config['state_dim'], 512), nn.ReLU(),
             nn.Linear(512, 1024), nn.ReLU(),
             nn.Linear(1024, 512), nn.ReLU(),
             nn.Linear(512, 256),
             nn.LayerNorm(256),                 # ← normalize hidden to tame scales
             nn.ReLU(),
         )
-        self.action_layer = nn.Linear(256, 178)
+        self.action_layer = nn.Linear(256, self.config['action_dim'])
         self.value_layer  = nn.Linear(256, 1)
 
         self.logprobs, self.state_values, self.rewards = [], [], []
@@ -124,12 +125,12 @@ class ActorCriticUP(nn.Module):
 
     def save_checkpoint(self, optimizer:optim=None, filename="actor_critic_checkpoint.pth"):
         """Save model + optimizer for exact training resumption."""
-        os.makedirs("models", exist_ok=True)
+        os.makedirs(self.config['model_path'], exist_ok=True)
         checkpoint = {
             'model_state_dict': self.state_dict(),
             'optimizer_state_dict': optimizer.state_dict()
         }
-        save_path = os.path.join("models", filename)
+        save_path = os.path.join(self.config['model_path'], filename)
         torch.save(checkpoint, save_path)
         print(f"[SAVE] Checkpoint saved to {save_path}")
 
