@@ -9,13 +9,13 @@ from grid2op import Environment
 from baseline_agents.utils.utils import save_episode_rewards
 
 
-class Trainer:
+class ACTrainer:
     
-    def __init__(self, agent:ActorCriticUP, env:Environment, converter:ActionConverter, config):
-        self.agent = agent
+    def __init__(self, env:Environment, config):
+        self.agent = ActorCriticUP(config=config)
         self.env = env
         self.config = config
-        self.converter = converter
+        self.converter = ActionConverter(self.env)
         self.optimizer = optim.Adam(self.agent.parameters(), lr=self.config['lr'], betas=self.config['betas'])
         self.best_survival_step = 0
         self.update_freq = self.config["update_freq"]#.get("update_freq", 512)
@@ -47,7 +47,7 @@ class Trainer:
             self.episode_rewards.append(episode_total_reward)  
             # Updating the policy :
             self.optimizer.zero_grad()
-            loss = self.agent.calculateLoss(self.config['gamma'])
+            loss = self.agent.calculateLossUP(self.config['gamma'])
             loss.backward()
             torch.nn.utils.clip_grad_norm_(self.agent.parameters(), max_norm=0.5)
             self.optimizer.step()        
