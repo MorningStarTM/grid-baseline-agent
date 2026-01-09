@@ -81,12 +81,12 @@ class ActorCriticUP(nn.Module):
         # normalizing the rewards:
         rewards = torch.tensor(rewards, device=self.device)
         rewards = (rewards - rewards.mean()) / (rewards.std())
-        
+            
         loss = 0
         for logprob, value, reward in zip(self.logprobs, self.state_values, rewards):
             advantage = reward  - value.item()
             action_loss = -logprob * advantage
-            value_loss = F.smooth_l1_loss(value, reward)
+            value_loss = F.smooth_l1_loss(value, reward.to(value.device))
             loss += (action_loss + value_loss)   
         return loss
     
