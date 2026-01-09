@@ -1,0 +1,15 @@
+actor_critic_config = {
+    "state_dim":493, #env.observation_space.shape.sum(),
+    "action_dim":178,
+    "gamma": 0.99,
+    "lr": 0.0003,
+    "betas": (0.9, 0.999),
+    "update_freq": 512,
+    "save_path":"\models",
+    'episodes': 10000,
+    'max_ep_len':10000,
+    'beta':1e-4,
+    'alpha':1e-4,
+    'batch_size':256,
+    "episode_path":"result\episode_length",
+}
