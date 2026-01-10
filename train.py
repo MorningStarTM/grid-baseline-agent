@@ -7,8 +7,9 @@ from grid2op.Chronics import FromHandlers
 from grid2op.Reward import L2RPNSandBoxScore
 from grid2op.Chronics.handlers import PerfectForecastHandler, CSVHandler
 from baseline_agents.trainer.actor_trainer import ACTrainer
+from baseline_agents.trainer.ppo_trainer import PPOTrainer
 from baseline_agents.utils.custom_reward import LossReward, MarginReward
-from config import actor_critic_config
+from config import actor_critic_config, ppo_config
 
 
 
@@ -27,6 +28,12 @@ def build_argparser() -> argparse.ArgumentParser:
         choices=sorted(ENV_CASE.keys()),
         default="14",
         help="Which environment to use.",
+    )
+    p.add_argument(
+    "--algo",
+    choices=["ac", "ppo"],
+    default="ac",
+    help="Training algorithm: ac = Actor-Critic, ppo = PPO",
     )
     p.add_argument(
         "--forecast",
@@ -110,6 +117,13 @@ def actor_critic_train(args: argparse.Namespace):
     trainer.train()
 
 
+def ppo_training(args: argparse.Namespace):
+    env = create_env(args)
+    trainer = PPOTrainer(env=env, config=ppo_config)
+    trainer.train()
+
+
+
 def main():
     parser = build_argparser()
     args = parser.parse_args()
@@ -118,7 +132,11 @@ def main():
     if args.forecast < 0:
         raise ValueError("--forecast must be >= 0")
 
-    actor_critic_train(args)
+    if args.algo == "ac":
+        actor_critic_train(args)
+    elif args.algo == "ppo":
+        ppo_training(args)
+
 
 
 if __name__ == "__main__":
