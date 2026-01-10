@@ -185,13 +185,13 @@ class PPO:
         # clear buffer
         self.buffer.clear()
     
-    def save(self, filename="ppo_checkpoint.pth"):
-        os.makedirs(self.config['model_path'], exist_ok=True)
+    def save(self, directory, filename="ppo_checkpoint.pth"):
+        os.makedirs(directory, exist_ok=True)
         checkpoint = {
             'model_state_dict': self.policy_old.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict()
         }
-        save_path = os.path.join(self.config['model_path'], filename)
+        save_path = os.path.join(directory, filename)
         torch.save(checkpoint, save_path)
         print(f"[SAVE] Checkpoint saved to {save_path}")
    
@@ -202,7 +202,7 @@ class PPO:
         if folder_name is not None:
             file_path = os.path.join(folder_name, filename)
         else:
-            file_path = os.path.join("models", filename)
+            file_path = os.path.join("result","models", filename)
         if not os.path.exists(file_path):
             print(f"[LOAD] No checkpoint found at {file_path}")
             return False
