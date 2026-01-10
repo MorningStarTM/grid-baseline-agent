@@ -5,20 +5,22 @@ from datetime import datetime
 from baseline_agents.utils.logger import logger
 from baseline_agents.agents.ppo import PPO
 from baseline_agents.utils.utils import make_run_dirs
+from baseline_agents.utils.action_converter import ActionConverter
 
 
 
 
 
 class PPOTrainer:
-    def __init__(self, agent:PPO, env, config):
+    def __init__(self, env, config):
         
+        self.config = config
         self.env = env
         self.env_name = self.config['env_name']
-        self.agent = agent
+        self.agent = PPO(state_dim=self.config['state_dim'], action_dim=self.config['action_dim'], config=config)
+        self.converter = ActionConverter(self.env)
         self.best_score = 0.0
         self.score_history = []
-        self.config = config
         self.episode_rewards = []  # Stores total reward per episode
         self.step_rewards = []     # Stores every single reward at each timestep
         self.episode_length = []
@@ -32,8 +34,9 @@ class PPOTrainer:
                     
 
         #### create new log file for each run
-        self.log_dir = dirs['model_logs']
-        self.log_f_name = self.log_dir + '/PPO_' + self.env_name + "_log_" + ".csv"
+        self.log_dir = str(dirs["model_logs"])
+        self.log_f_name = self.log_dir + "/PPO_" + self.env_name + "_log_" + ".csv"
+
 
         logger.info("logging at : " + self.log_f_name)
 
@@ -64,15 +67,15 @@ class PPOTrainer:
         
         while time_step <= self.config['max_training_timesteps']:
 
-            state, _ = self.env.reset()
+            state = self.env.reset()
             current_ep_reward = 0
 
             for t in range(1, self.config['max_ep_len']+1):
 
                 # select action with policy
 
-                action, *_ = self.agent.select_action(state)
-                state, reward, done, _, _ = self.env.step(action)
+                action, *_ = self.agent.select_action(state.to_vect())
+                state, reward, done, _ = self.env.step(self.converter.act(action))
                 self.step_rewards.append(reward)
 
                 # saving reward and is_terminals
