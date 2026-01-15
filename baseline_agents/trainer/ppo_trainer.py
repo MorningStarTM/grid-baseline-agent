@@ -117,8 +117,8 @@ class PPOTrainer:
 
                 # save model weights
                 if time_step % self.config['save_model_freq'] == 0:
-                    logger.info("--------------------------------------------------------------------------------------------")
-                    logger.info("saving model at : " + self.directory)
+                    logger.info(f"--------------------------------------------------------------------------------------------")
+                    logger.info(f"saving model at :  {self.directory}")
                     self.agent.save(self.directory)
                     logger.info("model saved")
                     logger.info("Elapsed Time  : ", datetime.now().replace(microsecond=0) - start_time)
